@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f2">
+  <title>帧刻 GIF</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="帧刻 GIF 首页">
+      <span class="brand-mark"><i data-lucide="film"></i></span>
+      <span>帧刻 <strong>GIF</strong></span>
+    </a>
+    <div class="local-status"><span></span>本地处理</div>
+  </header>
+
+  <main>
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">VIDEO TO GIF</p>
+        <h1 id="page-title">视频转 GIF</h1>
+      </div>
+      <p class="privacy-note"><i data-lucide="shield-check"></i>文件仅在本机临时处理</p>
+    </section>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <i data-lucide="circle-alert"></i>
+      <span id="errorText"></span>
+      <button id="dismissError" class="icon-button" type="button" aria-label="关闭错误提示" title="关闭">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <section class="workspace" aria-label="GIF 转换工作台">
+      <div class="source-column">
+        <div class="section-heading">
+          <span class="step-index">01</span>
+          <div><h2>源视频</h2><p>MP4、MOV、WebM、MKV、AVI、MPEG</p></div>
+        </div>
+
+        <input id="fileInput" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo,video/mpeg,.m4v" hidden>
+        <button id="dropZone" class="drop-zone" type="button">
+          <span class="upload-symbol"><i data-lucide="upload"></i></span>
+          <strong>选择视频</strong>
+          <span>或拖放文件到这里</span>
+        </button>
+
+        <div id="videoStage" class="video-stage" hidden>
+          <video id="videoPreview" preload="metadata" controls></video>
+          <div class="video-footer">
+            <div class="file-identity">
+              <span class="file-icon"><i data-lucide="file-video-2"></i></span>
+              <div><strong id="fileName"></strong><span id="fileMeta"></span></div>
+            </div>
+            <button id="replaceButton" class="icon-button" type="button" aria-label="更换视频" title="更换视频">
+              <i data-lucide="replace"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="trimPanel" class="trim-panel" hidden>
+          <div class="section-heading compact">
+            <span class="step-index">02</span>
+            <div><h2>裁剪片段</h2><p>最长 30 秒</p></div>
+            <output id="clipDuration" class="duration-badge">0.0 秒</output>
+          </div>
+          <div class="range-control">
+            <label for="startRange"><span>开始</span><output id="startOutput">00:00.0</output></label>
+            <input id="startRange" type="range" min="0" max="5" step="0.1" value="0">
+          </div>
+          <div class="range-control">
+            <label for="endRange"><span>结束</span><output id="endOutput">00:05.0</output></label>
+            <input id="endRange" type="range" min="0.1" max="5" step="0.1" value="5">
+          </div>
+        </div>
+      </div>
+
+      <aside class="settings-column">
+        <div class="section-heading">
+          <span class="step-index">03</span>
+          <div><h2>输出设置</h2><p>建议保持默认值</p></div>
+        </div>
+
+        <div class="settings-group">
+          <label class="field-label" for="widthSelect">输出宽度</label>
+          <div class="select-wrap">
+            <select id="widthSelect">
+              <option value="320">320 px · 小尺寸</option>
+              <option value="480" selected>480 px · 推荐</option>
+              <option value="640">640 px · 清晰</option>
+              <option value="800">800 px · 大尺寸</option>
+              <option value="960">960 px · 超清</option>
+              <option value="1280">1280 px · 原画级</option>
+            </select>
+            <i data-lucide="chevron-down"></i>
+          </div>
+        </div>
+
+        <fieldset class="settings-group">
+          <legend class="field-label">帧率</legend>
+          <div id="fpsControl" class="segmented-control">
+            <button type="button" data-fps="8">8</button>
+            <button type="button" data-fps="12" class="active">12</button>
+            <button type="button" data-fps="15">15</button>
+            <button type="button" data-fps="20">20</button>
+          </div>
+          <p class="field-hint">FPS</p>
+        </fieldset>
+
+        <fieldset class="settings-group quality-group">
+          <legend class="field-label">颜色质量</legend>
+          <label><input type="radio" name="quality" value="compact"><span><b>轻量</b><small>体积优先</small></span></label>
+          <label><input type="radio" name="quality" value="balanced" checked><span><b>均衡</b><small>适合分享</small></span></label>
+          <label><input type="radio" name="quality" value="high"><span><b>精细</b><small>色彩优先</small></span></label>
+        </fieldset>
+
+        <button id="convertButton" class="primary-button" type="button" disabled>
+          <i data-lucide="sparkles"></i>
+          <span>生成 GIF</span>
+        </button>
+
+        <div id="progressPanel" class="progress-panel" hidden aria-live="polite">
+          <div><strong id="progressLabel">正在转换</strong><span id="progressValue">0%</span></div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+        </div>
+
+        <div id="resultPanel" class="result-panel" hidden>
+          <div class="result-heading">
+            <span class="success-icon"><i data-lucide="check"></i></span>
+            <div><strong>GIF 已生成</strong><span id="resultMeta"></span></div>
+          </div>
+          <div class="result-preview"><img id="gifPreview" alt="转换后的 GIF 预览"></div>
+          <div class="result-actions">
+            <a id="downloadButton" class="primary-button" href="#" download>
+              <i data-lucide="download"></i><span>下载 GIF</span>
+            </a>
+            <button id="resetButton" class="secondary-button" type="button">
+              <i data-lucide="rotate-ccw"></i><span>重新开始</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer><span>帧刻 GIF</span><span>上传文件与结果将在 1 小时后清理</span></footer>
+  <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
