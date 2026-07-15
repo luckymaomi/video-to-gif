@@ -13,7 +13,6 @@
       <span class="brand-mark"><i data-lucide="film"></i></span>
       <span>帧刻 <strong>GIF</strong></span>
     </a>
-    <div class="local-status"><span></span>本地处理</div>
   </header>
 
   <main>
@@ -22,7 +21,6 @@
         <p class="eyebrow">VIDEO TO GIF</p>
         <h1 id="page-title">视频转 GIF</h1>
       </div>
-      <p class="privacy-note"><i data-lucide="shield-check"></i>文件仅在本机临时处理</p>
     </section>
 
     <div id="errorBanner" class="error-banner" role="alert" hidden>
@@ -54,8 +52,8 @@
               <span class="file-icon"><i data-lucide="file-video-2"></i></span>
               <div><strong id="fileName"></strong><span id="fileMeta"></span></div>
             </div>
-            <button id="replaceButton" class="icon-button" type="button" aria-label="更换视频" title="更换视频">
-              <i data-lucide="replace"></i>
+            <button id="replaceButton" class="icon-button" type="button" aria-label="重新上传视频" title="重新上传视频">
+              <i data-lucide="file-up"></i>
             </button>
           </div>
         </div>
@@ -136,8 +134,11 @@
             <a id="downloadButton" class="primary-button" href="#" download>
               <i data-lucide="download"></i><span>下载 GIF</span>
             </a>
-            <button id="resetButton" class="secondary-button" type="button">
-              <i data-lucide="rotate-ccw"></i><span>重新开始</span>
+            <button id="regenerateButton" class="secondary-button" type="button">
+              <i data-lucide="refresh-cw"></i><span>重新生成</span>
+            </button>
+            <button id="newVideoButton" class="secondary-button" type="button">
+              <i data-lucide="file-up"></i><span>重新上传视频</span>
             </button>
           </div>
         </div>
@@ -145,7 +146,12 @@
     </section>
   </main>
 
-  <footer><span>帧刻 GIF</span><span>上传文件与结果将在 1 小时后清理</span></footer>
+  <footer>
+    <a class="license-badge" href="https://github.com/luckymaomi/video-to-gif/blob/master/LICENSE" target="_blank" rel="noreferrer">MIT</a>
+    <a class="github-link" href="https://github.com/luckymaomi/video-to-gif" target="_blank" rel="noreferrer" aria-label="在 GitHub 查看项目" title="GitHub">
+      <i data-lucide="github"></i>
+    </a>
+  </footer>
   <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>

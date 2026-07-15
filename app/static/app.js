@@ -23,7 +23,8 @@ const elements = {
   resultMeta: document.querySelector("#resultMeta"),
   gifPreview: document.querySelector("#gifPreview"),
   downloadButton: document.querySelector("#downloadButton"),
-  resetButton: document.querySelector("#resetButton"),
+  regenerateButton: document.querySelector("#regenerateButton"),
+  newVideoButton: document.querySelector("#newVideoButton"),
   errorBanner: document.querySelector("#errorBanner"),
   errorText: document.querySelector("#errorText"),
   dismissError: document.querySelector("#dismissError"),
@@ -62,9 +63,14 @@ function setBusy(busy, label = "生成 GIF") {
   elements.convertButton.disabled = busy || !state.file;
   elements.convertButton.querySelector("span").textContent = label;
   elements.fileInput.disabled = busy;
+  elements.replaceButton.disabled = busy;
+  elements.regenerateButton.disabled = busy;
+  elements.newVideoButton.disabled = busy;
   elements.widthSelect.disabled = busy;
   elements.startRange.disabled = busy;
   elements.endRange.disabled = busy;
+  elements.fpsControl.querySelectorAll("button").forEach((button) => { button.disabled = busy; });
+  document.querySelectorAll('input[name="quality"]').forEach((input) => { input.disabled = busy; });
 }
 
 function updateTrim(changed) {
@@ -106,8 +112,37 @@ function selectFile(file) {
   elements.dropZone.hidden = true;
   elements.videoStage.hidden = false;
   elements.trimPanel.hidden = true;
+  elements.progressPanel.hidden = true;
+  elements.convertButton.hidden = false;
   resetResult();
   setBusy(false);
+}
+
+function clearWorkspace() {
+  if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  state.file = null;
+  state.objectUrl = null;
+  state.duration = 0;
+  elements.fileInput.value = "";
+  elements.videoPreview.removeAttribute("src");
+  elements.videoPreview.load();
+  elements.fileName.textContent = "";
+  elements.fileMeta.textContent = "";
+  elements.videoStage.hidden = true;
+  elements.trimPanel.hidden = true;
+  elements.dropZone.hidden = false;
+  elements.progressPanel.hidden = true;
+  elements.progressBar.style.width = "0";
+  elements.convertButton.hidden = false;
+  resetResult();
+  setBusy(false);
+  clearError();
+}
+
+function chooseNewVideo() {
+  if (state.busy) return;
+  clearWorkspace();
+  elements.fileInput.click();
 }
 
 elements.videoPreview.addEventListener("loadedmetadata", () => {
@@ -128,7 +163,7 @@ elements.videoPreview.addEventListener("loadedmetadata", () => {
 
 elements.fileInput.addEventListener("change", (event) => selectFile(event.target.files[0]));
 elements.dropZone.addEventListener("click", () => elements.fileInput.click());
-elements.replaceButton.addEventListener("click", () => elements.fileInput.click());
+elements.replaceButton.addEventListener("click", chooseNewVideo);
 elements.dismissError.addEventListener("click", clearError);
 
 ["dragenter", "dragover"].forEach((name) => {
@@ -192,7 +227,7 @@ async function pollJob(jobId) {
   }
 }
 
-elements.convertButton.addEventListener("click", async () => {
+async function runConversion() {
   if (!state.file || state.busy) return;
   clearError();
   resetResult();
@@ -219,27 +254,14 @@ elements.convertButton.addEventListener("click", async () => {
     await pollJob(state.jobId);
   } catch (error) {
     elements.progressPanel.hidden = true;
+    elements.convertButton.hidden = false;
     setBusy(false);
     showError(error.message || "转换失败，请重试。");
   }
-});
+}
 
-elements.resetButton.addEventListener("click", () => {
-  if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
-  state.file = null;
-  state.objectUrl = null;
-  state.duration = 0;
-  elements.fileInput.value = "";
-  elements.videoPreview.removeAttribute("src");
-  elements.videoPreview.load();
-  elements.videoStage.hidden = true;
-  elements.trimPanel.hidden = true;
-  elements.dropZone.hidden = false;
-  elements.progressPanel.hidden = true;
-  elements.convertButton.hidden = false;
-  resetResult();
-  setBusy(false);
-  clearError();
-});
+elements.convertButton.addEventListener("click", runConversion);
+elements.regenerateButton.addEventListener("click", runConversion);
+elements.newVideoButton.addEventListener("click", chooseNewVideo);
 
 lucide.createIcons({ attrs: { "aria-hidden": "true", "stroke-width": 1.8 } });

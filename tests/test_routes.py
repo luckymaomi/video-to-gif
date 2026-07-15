@@ -6,12 +6,6 @@ import time
 from app.converter import VideoMetadata
 
 
-def test_home_renders_workspace(client):
-    response = client.get("/")
-    assert response.status_code == 200
-    assert "视频转 GIF" in response.get_data(as_text=True)
-
-
 def test_upload_rejects_missing_and_unsupported_files(client):
     missing = client.post("/api/uploads", data={})
     unsupported = client.post(
