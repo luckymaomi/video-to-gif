@@ -26,10 +26,11 @@ def test_upload_rejects_missing_and_unsupported_files(client):
 def test_upload_convert_status_and_download(client, monkeypatch):
     monkeypatch.setattr(
         "app.routes.probe_video",
-        lambda _path: VideoMetadata(duration=4.0, width=1280, height=720, fps=30.0),
+        lambda _path: VideoMetadata(duration=90.0, width=1280, height=720, fps=30.0),
     )
 
-    def fake_convert(_input, output, _options, on_progress):
+    def fake_convert(_input, output, options, on_progress):
+        assert options.duration == 60
         on_progress(50)
         output.write_bytes(b"GIF89a" + (b"\x00" * 32))
         on_progress(100)
@@ -55,7 +56,7 @@ def test_upload_convert_status_and_download(client, monkeypatch):
 
     started = client.post(
         f"/api/jobs/{job['id']}/convert",
-        json={"start": 0, "end": 2, "width": 480, "fps": 12, "quality": "balanced"},
+        json={"start": 0, "end": 60, "width": 480, "fps": 12, "quality": "balanced"},
     )
     assert started.status_code == 202
 

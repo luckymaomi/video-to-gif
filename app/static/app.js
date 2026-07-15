@@ -74,10 +74,6 @@ function updateTrim(changed) {
     if (changed === "start") start = Math.max(0, end - 0.1);
     else end = Math.min(state.duration, start + 0.1);
   }
-  if (end - start > 30) {
-    if (changed === "start") end = Math.min(state.duration, start + 30);
-    else start = Math.max(0, end - 30);
-  }
   elements.startRange.value = start.toFixed(1);
   elements.endRange.value = end.toFixed(1);
   elements.startOutput.textContent = formatTime(start);

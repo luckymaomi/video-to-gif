@@ -56,8 +56,6 @@ class ConversionOptions:
             raise MediaError("结束时间必须晚于开始时间。")
         if end > media_duration + 0.05:
             raise MediaError("结束时间不能超过视频时长。")
-        if end - start > 30:
-            raise MediaError("单次最多转换 30 秒视频。")
         if width not in {320, 480, 640, 800, 960, 1280}:
             raise MediaError("输出宽度不在允许范围内。")
         if fps not in {8, 10, 12, 15, 20, 24}:
@@ -170,4 +168,3 @@ def convert_video(
             raise MediaError("转换结果不是有效的 GIF 文件。")
     if on_progress:
         on_progress(100)
-
